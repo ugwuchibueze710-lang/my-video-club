@@ -111,6 +111,8 @@ footer button{color:var(--accent2);text-decoration:underline}
 .tab.on{color:var(--text);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 body.gaming{--bg:#07060d;--bg2:#100d1c;--card:#151129;--line:rgba(170,150,255,.14);--text:#efeaff;--muted:#9a93b8;--accent:#a44bff;--accent2:#39d4ff}
 body.gaming .chip.on{color:#fff}
+body.nigeria{--accent:#00a859;--accent2:#ffd35a}
+body.nigeria .btn.primary{background:linear-gradient(180deg,#19c574,#008a48);color:#fff;box-shadow:0 10px 30px rgba(0,168,89,.35)}
 body.gaming .btn.primary{background:linear-gradient(180deg,#b56bff,#7d2cff);color:#fff;box-shadow:0 10px 30px rgba(140,60,255,.35)}
 </style>
 </head>
@@ -136,6 +138,7 @@ body.gaming .btn.primary{background:linear-gradient(180deg,#b56bff,#7d2cff);colo
 <div class="bar"><div class="bar-in tabs" id="tabs">
   <button class="tab on" data-w="owensboro">Owensboro<span class="c" id="wOwen"></span></button>
   <button class="tab" data-w="gaming">🎮 Gaming<span class="c" id="wGame"></span></button>
+  <button class="tab" data-w="nigeria">🇳🇬 Nigerian Trip<span class="c" id="wNig"></span></button>
 </div><div class="bar-in" id="filters">
   <button class="chip on" data-f="all">All<span class="c" id="cAll"></span></button>
   <button class="chip" data-f="todo">Not downloaded<span class="c" id="cTodo"></span></button>
@@ -190,7 +193,7 @@ const url=v=>v.file.split('/').map(encodeURIComponent).join('/');
 const base=v=>v.file.split('/').pop();
 const lab=v=>v.label||pad(v.n);
 let filter='all', current=-1;
-let win = location.hash==='#gaming' ? 'gaming' : 'owensboro';
+let win = location.hash==='#gaming' ? 'gaming' : (location.hash==='#nigeria' ? 'nigeria' : 'owensboro');
 const inWin=v=>(v.cat||'owensboro')===win;
 let WV = VIDEOS.filter(inWin);
 
@@ -212,7 +215,7 @@ function renderGrid(){
       </div>
     </button>`).join('') : `<div class="empty">${filter==='done'?'Nothing downloaded yet.':'All caught up — every video is downloaded. 🎉'}</div>`;
   const d=WV.filter(v=>done.has(v.n)).length, all=WV.length;
-  $('wOwen').textContent=VIDEOS.filter(v=>(v.cat||'owensboro')==='owensboro').length; $('wGame').textContent=VIDEOS.filter(v=>v.cat==='gaming').length;
+  $('wOwen').textContent=VIDEOS.filter(v=>(v.cat||'owensboro')==='owensboro').length; $('wGame').textContent=VIDEOS.filter(v=>v.cat==='gaming').length; $('wNig').textContent=VIDEOS.filter(v=>v.cat==='nigeria').length;
   $('cAll').textContent=all; $('cDone').textContent=d; $('cTodo').textContent=all-d;
   $('statTxt').textContent=`${d} / ${all}`;
   $('ringFg').style.strokeDashoffset = 100.5*(1-(all?d/all:0));
@@ -220,11 +223,12 @@ function renderGrid(){
 function setWin(w){
   win=w; WV=VIDEOS.filter(inWin); filter='all';
   document.body.classList.toggle('gaming',w==='gaming');
+  document.body.classList.toggle('nigeria',w==='nigeria');
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.w===w));
   document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));
-  document.querySelector('.eyebrow').textContent = w==='gaming' ? 'GTA VI · Leonida · ThatBlackGuy' : 'Owensboro · Henderson · Kentucky';
-  document.querySelector('h1').innerHTML = w==='gaming' ? 'TBG <span>GAMING</span><br>VAULT' : 'OWENS <span>TIKTOK</span><br>VAULT';
-  history.replaceState(null,'',w==='gaming'?'#gaming':location.pathname);
+  document.querySelector('.eyebrow').textContent = w==='gaming' ? 'GTA VI · Leonida · ThatBlackGuy' : (w==='nigeria' ? 'Owensboro → Chicago → Addis Ababa → Abuja → Enugu' : 'Owensboro · Henderson · Kentucky');
+  document.querySelector('h1').innerHTML = w==='gaming' ? 'TBG <span>GAMING</span><br>VAULT' : (w==='nigeria' ? 'NIGERIAN <span>TRIP</span><br>VAULT' : 'OWENS <span>TIKTOK</span><br>VAULT');
+  history.replaceState(null,'',w==='owensboro'?location.pathname:'#'+w);
   renderGrid(); if(WV.length) Hero.show(VIDEOS.indexOf(WV[0]));
 }
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab'); if(t && t.dataset.w!==win) setWin(t.dataset.w);});
